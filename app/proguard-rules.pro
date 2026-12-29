@@ -1,0 +1,3 @@
+-keep class com.apexterminal.markets3d.data.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
