@@ -6,7 +6,8 @@
 
 ## Download APK
 
-Grab the signed, installable Android APK (`Android 8.0+ / API 26–35`) directly from the [GitHub Releases](https://github.com/MrBusy079/Apex-Terminal-3D/releases) page.
+- **Direct Download (Signed Android APK v1.0.0, 15 MB, Android 8.0+ / API 26–35)**: [Download Apex-Terminal-3D-v1.0.0.apk](https://github.com/MrBusy079/Apex-Terminal-3D/raw/main/releases/Apex-Terminal-3D-v1.0.0.apk)
+- **GitHub Releases**: [Apex-Terminal-3D Releases](https://github.com/MrBusy079/Apex-Terminal-3D/releases/tag/v1.0.0)
 
 ## Key Capabilities
 
