@@ -1,0 +1,77 @@
+name: Build & Release Apex Terminal 3D APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Signed Android APK & Attach to Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Android SDK & build-tools 35
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+
+      - name: Generate release signing keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore apex-release.keystore \
+            -alias apex_terminal \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass ApexTerminal3D!2026 \
+            -keypass ApexTerminal3D!2026 \
+            -dname "CN=Apex Terminal 3D, OU=Markets Analytics, O=MrBusy079, L=Chicago, ST=IL, C=US"
+          cat << 'EOF' > signing.properties
+          storeFile=../apex-release.keystore
+          storePassword=ApexTerminal3D!2026
+          keyAlias=apex_terminal
+          keyPassword=ApexTerminal3D!2026
+          EOF
+
+      - name: Build signed Release APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk Apex-Terminal-3D-v1.0.0.apk
+          ls -lh Apex-Terminal-3D-v1.0.0.apk
+
+      - name: Verify APK signature
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Apex-Terminal-3D-v1.0.0.apk
+
+      - name: Upload APK to GitHub Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Apex-Terminal-3D-v1.0.0-APK
+          path: Apex-Terminal-3D-v1.0.0.apk
+          retention-days: 90
+
+      - name: Attach signed APK directly to GitHub Release v1.0.0 Assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 Apex-Terminal-3D-v1.0.0.apk --clobber
+          else
+            gh release create v1.0.0 Apex-Terminal-3D-v1.0.0.apk \
+              --title "Apex Terminal 3D v1.0.0 (Signed Android APK)" \
+              --notes "Signed installable Android APK (Android 8.0+ / API 26-35). Purely analytical live global markets, 3D visualizations, Bloomberg Live TV HLS, and universal live news."
+          fi
